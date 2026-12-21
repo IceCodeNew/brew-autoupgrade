@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
+      # The linter version lives in uv.lock, which Renovate updates; --locked
+      # fails if pyproject.toml and the lock disagree.
+      - run: uv sync --locked --no-install-project
+      - run: uv run --no-sync ruff check .
+      # The system python3 on a fresh macOS is 3.9; run the suite under it so
+      # the declared requires-python floor is actually enforced.
+      - run: /usr/bin/python3 -m unittest discover -s tests -v

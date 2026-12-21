@@ -1,0 +1,893 @@
+{
+ "casks": {
+  "1password-cli": {
+   "artifacts": [
+    {
+     "binary": [
+      "op"
+     ],
+     "target": "/opt/homebrew/bin/op"
+    },
+    {
+     "generate_completions_from_executable": [
+      "op",
+      "completion",
+      {
+       "base_name": null,
+       "shell_parameter_format": null,
+       "shells": [
+        "bash",
+        "zsh",
+        "fish"
+       ]
+      }
+     ]
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {},
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "b15f25d35c8738532ea9e3cc3fbdc53d69540e4bd7b54d2074fd561451a25f59",
+   "tap": "homebrew/cask",
+   "token": "1password-cli",
+   "url": "https://cache.agilebits.com/dist/1P/op2/pkg/v2.44.0/op_darwin_arm64_v2.44.0.zip",
+   "url_specs": {},
+   "version": "2.44.0"
+  },
+  "adapter": {
+   "artifacts": [
+    {
+     "app": [
+      "Adapter.app"
+     ],
+     "target": "/Applications/Adapter.app"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "ef2de9f0795cd446d26a4de1180b2580402abe8e5f13368e42d8da39eadde729",
+   "tap": "homebrew/cask",
+   "token": "adapter",
+   "url": "https://macroplant.com/adapter/download/mac/2.1.6",
+   "url_specs": {},
+   "version": "2.1.6"
+  },
+  "airmedia": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "launchctl": "com.crestron.AirMedia2",
+       "pkgutil": [
+        "com.crestron.AirMedia2",
+        "com.crestron.CrestronAudioPlugin"
+       ],
+       "quit": "com.crestron.AirMedia2"
+      }
+     ]
+    },
+    {
+     "pkg": [
+      "airmedia_osx_4.1.14_installer.pkg"
+     ]
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "40bdda14fb0aa346bc630df14563fd2a6ef165c6d21cda8c2681affd2b2eee43",
+   "tap": "homebrew/cask",
+   "token": "airmedia",
+   "url": "https://www.crestron.com/software_files_public/am-100/airmedia_osx_4.1.14_installer.pkg",
+   "url_specs": {},
+   "version": "4.1.14"
+  },
+  "akuity": {
+   "artifacts": [
+    {
+     "binary": [
+      "akuity"
+     ],
+     "target": "/opt/homebrew/bin/akuity"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {},
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "8d4b095e6539022a8f25733b5462d72bc8adba772901ea361cc7ad6195d28f13",
+   "tap": "homebrew/cask",
+   "token": "akuity",
+   "url": "https://dl.akuity.io/akuity-cli/v0.34.0-rl.1.0.20261220023312-8aace59cfaf4/darwin/arm64/akuity",
+   "url_specs": {},
+   "version": "0.34.0-rl.1.0.20261220023312-8aace59cfaf4"
+  },
+  "aloha-browser": {
+   "artifacts": [
+    {
+     "app": [
+      "Aloha.app"
+     ],
+     "target": "/Applications/Aloha.app"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "no_check",
+   "tap": "homebrew/cask",
+   "token": "aloha-browser",
+   "url": "https://alohabrowser.com/pc/download/aloha_setupArm64.dmg",
+   "url_specs": {},
+   "version": "latest"
+  },
+  "antigravity-cli": {
+   "artifacts": [
+    {
+     "command_wrapper": [
+      "agy",
+      {
+       "env": {
+        "AGY_CLI_DISABLE_AUTO_UPDATE": "true"
+       },
+       "executable": "/opt/homebrew/Caskroom/antigravity-cli/1.6.1,5/antigravity"
+      }
+     ],
+     "target": "/opt/homebrew/bin/agy"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {
+     ">=": [
+      "12"
+     ]
+    }
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "9308bbf606a651a87bce3aa554c29aad4f4e3f7cec3af0c1b1099a7446dfccaf",
+   "tap": "homebrew/cask",
+   "token": "antigravity-cli",
+   "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/darwin-arm/cli_mac_arm64.tar.gz",
+   "url_specs": {},
+   "version": "1.6.1,5"
+  },
+  "app-fair": {
+   "artifacts": [
+    {
+     "app": [
+      "App Fair.app"
+     ],
+     "target": "/Applications/App Fair.app"
+    },
+    {
+     "binary": [
+      "/Applications/App Fair.app/Contents/MacOS/App Fair",
+      {
+       "target": "app-fair"
+      }
+     ],
+     "target": "/opt/homebrew/bin/app-fair"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {
+     ">=": [
+      "12"
+     ]
+    }
+   },
+   "deprecated": true,
+   "disabled": false,
+   "sha256": "c4a99410058cef2a3c7ac6bb073cf4cac06fb64f7c597140cbf0958e37fe2480",
+   "tap": "homebrew/cask",
+   "token": "app-fair",
+   "url": "https://github.com/App-Fair/App/releases/download/0.8.137/App-Fair-macOS.zip",
+   "url_specs": {},
+   "version": "0.8.137"
+  },
+  "bandage": {
+   "artifacts": [
+    {
+     "app": [
+      "Bandage.app"
+     ],
+     "target": "/Applications/Bandage.app"
+    },
+    {
+     "command_wrapper": [
+      "bandage",
+      {
+       "executable": "/Applications/Bandage.app/Contents/MacOS/Bandage"
+      }
+     ],
+     "target": "/opt/homebrew/bin/bandage"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": true,
+   "sha256": "0bf30966957a5949bf40595ae05d56bb84e504ee8d25e346ccad631c4588e815",
+   "tap": "homebrew/cask",
+   "token": "bandage",
+   "url": "https://github.com/rrwick/Bandage/releases/download/v0.9.0/Bandage_macOS-aarch64_v0.9.0.zip",
+   "url_specs": {},
+   "version": "0.9.0"
+  },
+  "boom": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "kext": "com.globaldelight.driver.Boom2Device",
+       "launchctl": "com.globaldelight.Boom2Daemon",
+       "signal": [
+        "TERM",
+        "com.globaldelight.Boom2"
+       ]
+      }
+     ]
+    },
+    {
+     "app": [
+      "Boom 2.app"
+     ],
+     "target": "/Applications/Boom 2.app"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "no_check",
+   "tap": "homebrew/cask",
+   "token": "boom",
+   "url": "https://d13nae1tw8tdnq.cloudfront.net/Boom2mac/webstore/Boom2.dmg",
+   "url_specs": {},
+   "version": "1.7.21"
+  },
+  "calibre": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "quit": "net.kovidgoyal.calibre"
+      }
+     ]
+    },
+    {
+     "app": [
+      "calibre.app"
+     ],
+     "target": "/Applications/calibre.app"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/calibre-debug"
+     ],
+     "target": "/opt/homebrew/bin/calibre-debug"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/calibre-parallel"
+     ],
+     "target": "/opt/homebrew/bin/calibre-parallel"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/calibre-server"
+     ],
+     "target": "/opt/homebrew/bin/calibre-server"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/calibre-smtp"
+     ],
+     "target": "/opt/homebrew/bin/calibre-smtp"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/calibredb"
+     ],
+     "target": "/opt/homebrew/bin/calibredb"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/ebook-convert"
+     ],
+     "target": "/opt/homebrew/bin/ebook-convert"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/ebook-device"
+     ],
+     "target": "/opt/homebrew/bin/ebook-device"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/ebook-meta"
+     ],
+     "target": "/opt/homebrew/bin/ebook-meta"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/lrf2lrs"
+     ],
+     "target": "/opt/homebrew/bin/lrf2lrs"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/lrs2lrf"
+     ],
+     "target": "/opt/homebrew/bin/lrs2lrf"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/markdown-calibre"
+     ],
+     "target": "/opt/homebrew/bin/markdown-calibre"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/web2disk"
+     ],
+     "target": "/opt/homebrew/bin/web2disk"
+    },
+    {
+     "command_wrapper": [
+      "calibre",
+      {
+       "executable": "/Applications/calibre.app/Contents/MacOS/calibre"
+      }
+     ],
+     "target": "/opt/homebrew/bin/calibre"
+    },
+    {
+     "command_wrapper": [
+      "ebook-edit",
+      {
+       "executable": "/Applications/calibre.app/Contents/MacOS/ebook-edit"
+      }
+     ],
+     "target": "/opt/homebrew/bin/ebook-edit"
+    },
+    {
+     "command_wrapper": [
+      "ebook-viewer",
+      {
+       "executable": "/Applications/calibre.app/Contents/MacOS/ebook-viewer"
+      }
+     ],
+     "target": "/opt/homebrew/bin/ebook-viewer"
+    },
+    {
+     "command_wrapper": [
+      "lrfviewer",
+      {
+       "executable": "/Applications/calibre.app/Contents/MacOS/lrfviewer"
+      }
+     ],
+     "target": "/opt/homebrew/bin/lrfviewer"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/ebook-polish"
+     ],
+     "target": "/opt/homebrew/bin/ebook-polish"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/calibre-complete"
+     ],
+     "target": "/opt/homebrew/bin/calibre-complete"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/fetch-ebook-metadata"
+     ],
+     "target": "/opt/homebrew/bin/fetch-ebook-metadata"
+    },
+    {
+     "binary": [
+      "/Applications/calibre.app/Contents/MacOS/calibre-customize"
+     ],
+     "target": "/opt/homebrew/bin/calibre-customize"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "43e5f3991a8800ad390463b479c3162334d1ccb895ae9276fe92d2f2b715c59e",
+   "tap": "homebrew/cask",
+   "token": "calibre",
+   "url": "https://download.calibre-ebook.com/9.21.0/calibre-9.21.0.dmg",
+   "url_specs": {},
+   "version": "9.21.0"
+  },
+  "creative": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "launchctl": [
+        "com.creative.DriverXPCService",
+        "com.creative.trustudiopc"
+       ],
+       "pkgutil": [
+        "com.creative.AudioDriver",
+        "com.creative.ios.creativeapp"
+       ]
+      }
+     ]
+    },
+    {
+     "app": [
+      "Creative.app"
+     ],
+     "target": "/Applications/Creative.app"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "6f81b1d8b0cbcfc7cf57573f459bf29b680d1bb52ef413a8cf2b74364bbb0aed",
+   "tap": "homebrew/cask",
+   "token": "creative",
+   "url": "https://files.creative.com/manualdn/Applications/100396/0dGyI1IHqu/Creative%201.5.3%20build%20103.zip",
+   "url_specs": {},
+   "version": "1.5.3,103"
+  },
+  "deltawalker": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "script": {
+        "executable": "/opt/homebrew/Caskroom/deltawalker/2.8.1/run-me-first.command",
+        "must_succeed": false,
+        "sudo": false
+       }
+      }
+     ]
+    },
+    {
+     "app": [
+      "DeltaWalker.app"
+     ],
+     "target": "/Applications/DeltaWalker.app"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "f5cc0843ca324f55e84ce7a0907b20349bbdef058440cb56aeb6c245efbb882e",
+   "tap": "homebrew/cask",
+   "token": "deltawalker",
+   "url": "https://deltawalker.s3.amazonaws.com/DeltaWalker-2.8.1_aarch64.dmg",
+   "url_specs": {},
+   "version": "2.8.1"
+  },
+  "firefox": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "quit": "org.mozilla.firefox"
+      }
+     ]
+    },
+    {
+     "app": [
+      "Firefox.app"
+     ],
+     "target": "/Applications/Firefox.app"
+    },
+    {
+     "command_wrapper": [
+      "firefox",
+      {
+       "executable": "/Applications/Firefox.app/Contents/MacOS/firefox"
+      }
+     ],
+     "target": "/opt/homebrew/bin/firefox"
+    },
+    {}
+   ],
+   "auto_updates": true,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "4f3b45b6f5e984bd66907c8d2730e9d1df3b057e73962b07e565c6120ecf9d7e",
+   "tap": "homebrew/cask",
+   "token": "firefox",
+   "url": "https://download-installer.cdn.mozilla.net/pub/firefox/releases/162.0.1/mac/ja-JP-mac/Firefox%20162.0.1.dmg",
+   "url_specs": {},
+   "version": "162.0.1"
+  },
+  "font-fira-code": {
+   "artifacts": [
+    {
+     "font": [
+      "ttf/FiraCode-Bold.ttf"
+     ],
+     "target": "/Users/example/Library/Fonts/FiraCode-Bold.ttf"
+    },
+    {
+     "font": [
+      "ttf/FiraCode-Light.ttf"
+     ],
+     "target": "/Users/example/Library/Fonts/FiraCode-Light.ttf"
+    },
+    {
+     "font": [
+      "ttf/FiraCode-Medium.ttf"
+     ],
+     "target": "/Users/example/Library/Fonts/FiraCode-Medium.ttf"
+    },
+    {
+     "font": [
+      "ttf/FiraCode-Regular.ttf"
+     ],
+     "target": "/Users/example/Library/Fonts/FiraCode-Regular.ttf"
+    },
+    {
+     "font": [
+      "ttf/FiraCode-Retina.ttf"
+     ],
+     "target": "/Users/example/Library/Fonts/FiraCode-Retina.ttf"
+    },
+    {
+     "font": [
+      "ttf/FiraCode-SemiBold.ttf"
+     ],
+     "target": "/Users/example/Library/Fonts/FiraCode-SemiBold.ttf"
+    },
+    {
+     "font": [
+      "variable_ttf/FiraCode-VF.ttf"
+     ],
+     "target": "/Users/example/Library/Fonts/FiraCode-VF.ttf"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {},
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "0949915ba8eb24d89fd93d10a7ff623f42830d7c5ffc3ecbf960e4ecad3e3e79",
+   "tap": "homebrew/cask",
+   "token": "font-fira-code",
+   "url": "https://github.com/tonsky/FiraCode/releases/download/6.2/Fira_Code_v6.2.zip",
+   "url_specs": {},
+   "version": "6.2"
+  },
+  "ghostty": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "quit": "com.mitchellh.ghostty"
+      }
+     ]
+    },
+    {
+     "app": [
+      "Ghostty.app"
+     ],
+     "target": "/Applications/Ghostty.app"
+    },
+    {
+     "manpage": [
+      "/Applications/Ghostty.app/Contents/Resources/man/man5/ghostty.5"
+     ],
+     "target": "/opt/homebrew/share/man/man5/ghostty.5"
+    },
+    {
+     "manpage": [
+      "/Applications/Ghostty.app/Contents/Resources/man/man1/ghostty.1"
+     ],
+     "target": "/opt/homebrew/share/man/man1/ghostty.1"
+    },
+    {
+     "target": "/opt/homebrew/share/zsh/site-functions/_ghostty",
+     "zsh_completion": [
+      "/Applications/Ghostty.app/Contents/Resources/zsh/site-functions/_ghostty"
+     ]
+    },
+    {
+     "bash_completion": [
+      "/Applications/Ghostty.app/Contents/Resources/bash-completion/completions/ghostty.bash"
+     ],
+     "target": "/opt/homebrew/etc/bash_completion.d/ghostty"
+    },
+    {
+     "fish_completion": [
+      "/Applications/Ghostty.app/Contents/Resources/fish/vendor_completions.d/ghostty.fish"
+     ],
+     "target": "/opt/homebrew/share/fish/vendor_completions.d/ghostty.fish"
+    },
+    {}
+   ],
+   "auto_updates": true,
+   "depends_on": {
+    "macos": {
+     ">=": [
+      "13"
+     ]
+    }
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8",
+   "tap": "homebrew/cask",
+   "token": "ghostty",
+   "url": "https://release.files.ghostty.org/1.4.0/Ghostty.dmg",
+   "url_specs": {},
+   "version": "1.4.0"
+  },
+  "git-sync": {
+   "artifacts": [
+    {
+     "binary": [
+      "git-sync"
+     ],
+     "target": "/opt/homebrew/bin/git-sync"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {},
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "dcf08d7576fdd98c31ce4a38e0fe75a2bb4fcd1f9d71ed344a70251afaf295d0",
+   "tap": "entireio/tap",
+   "token": "git-sync",
+   "url": "https://github.com/entireio/git-sync/releases/download/v0.11.0/git-sync_0.11.0_darwin_arm64.tar.gz",
+   "url_specs": {},
+   "version": "0.11.0"
+  },
+  "hiddenbar": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "launchctl": "com.dwarvesv.LauncherApplication",
+       "quit": "com.dwarvesv.minimalbar"
+      }
+     ]
+    },
+    {
+     "app": [
+      "Hidden Bar.app"
+     ],
+     "target": "/Applications/Hidden Bar.app"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {
+     ">=": [
+      "13"
+     ]
+    }
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "aeb760554d3aa85b119b9df36924dc910fa1b8498e34a97bd69a7d20cae31572",
+   "tap": "homebrew/cask",
+   "token": "hiddenbar",
+   "url": "https://github.com/consolelabs/hidden/releases/download/v1.14.0/Hidden-Bar-v1.14.0-macos.zip",
+   "url_specs": {},
+   "version": "1.14.0"
+  },
+  "kactus": {
+   "artifacts": [
+    {
+     "app": [
+      "Kactus.app"
+     ],
+     "target": "/Applications/Kactus.app"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "cask": [
+     "sketch"
+    ],
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "e264d004747c21e5332202c1f1337dddeb1f42d6a6c7fe00c3753031ea87b745",
+   "tap": "homebrew/cask",
+   "token": "kactus",
+   "url": "https://github.com/kactus-io/kactus/releases/download/v0.3.35/Kactus-macos.zip",
+   "url_specs": {},
+   "version": "0.3.35"
+  },
+  "ocenaudio": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "quit": "com.ocenaudio"
+      }
+     ]
+    },
+    {
+     "app": [
+      "ocenaudio.app"
+     ],
+     "target": "/Applications/ocenaudio.app"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {
+     ">=": [
+      "14"
+     ]
+    }
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "no_check",
+   "tap": "homebrew/cask",
+   "token": "ocenaudio",
+   "url": "https://www.ocenaudio.com/downloads/index.php/ocenaudio_universal.dmg?",
+   "url_specs": {
+    "using": "post"
+   },
+   "version": "3.22.4"
+  },
+  "playcover-maa": {
+   "artifacts": [
+    {
+     "app": [
+      "PlayCover.app"
+     ],
+     "target": "/Applications/PlayCover.app"
+    },
+    {}
+   ],
+   "auto_updates": true,
+   "depends_on": {
+    "arch": [
+     {
+      "bits": 64,
+      "type": "arm"
+     }
+    ],
+    "macos": {
+     ">=": [
+      "12"
+     ]
+    }
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "3c2a7a4297df21e31259338ffa6a17b287952ac8039af11d982c051986674369",
+   "tap": "maaassistantarknights/tap",
+   "token": "playcover-maa",
+   "url": "https://github.com/hguandl/PlayCover/releases/download/v4.0.0.maa/PlayCover-v4.0.0.maa.dmg",
+   "url_specs": {},
+   "version": "4.0.0.maa"
+  },
+  "prolific-pl2303": {
+   "artifacts": [
+    {
+     "uninstall": [
+      {
+       "delete": [
+        "/Library/Extensions/ProlificUsbSerial.kext",
+        "/var/db/receipts/*PL2303*.*",
+        "/var/db/receipts/*ProlificUSbSerial*.*"
+       ],
+       "kext": "com.prolific.driver.PL2303",
+       "pkgutil": [
+        "com.prolific.driver.PL2303",
+        "com.prolific.pkg.PLFSDriver",
+        "com.prolific.pkg.PLVCDriver",
+        "com.Susteen.driver.PL2303"
+       ],
+       "quit": [
+        "com.prolific.cdc.PLCdcFSDriver",
+        "com.prolific.PLVCDriver"
+       ]
+      }
+     ]
+    },
+    {
+     "pkg": [
+      "PL2303HXD_G_Mac Driver_v2.2.11_20250314.pkg"
+     ]
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {
+    "macos": {}
+   },
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "2c4c1ebf8f1eb997cde5c138b881c4389e17069114b6ef3a1aaff53e424465f2",
+   "tap": "homebrew/cask",
+   "token": "prolific-pl2303",
+   "url": "https://www.prolific.com.tw/wp-content/uploads/2025/07/PL2303HXD_G_Mac-Driver_v2.2.11_20250314.pkg_-1.7z",
+   "url_specs": {},
+   "version": "2.2.11,20250314,2025,07,_-1"
+  },
+  "ruffle": {
+   "artifacts": [
+    {
+     "app": [
+      "Ruffle.app"
+     ],
+     "target": "/Applications/Ruffle.app"
+    },
+    {
+     "binary": [
+      "/Applications/Ruffle.app/Contents/MacOS/ruffle"
+     ],
+     "target": "/opt/homebrew/bin/ruffle"
+    },
+    {}
+   ],
+   "auto_updates": null,
+   "depends_on": {},
+   "deprecated": false,
+   "disabled": false,
+   "sha256": "da1527c22e2869274be8af07b7fe04fb8fb2a13a810dfc311722f8b328039e0c",
+   "tap": "homebrew/cask",
+   "token": "ruffle",
+   "url": "https://github.com/ruffle-rs/ruffle/releases/download/v0.8.0/ruffle-0.8.0-macos-universal.tar.gz",
+   "url_specs": {},
+   "version": "0.8.0"
+  }
+ },
+ "source": "recorded from `brew info --cask --json=v2 <token>` (Homebrew 7.0.21, macOS 27.3 arm64); zap stanzas removed"
+}

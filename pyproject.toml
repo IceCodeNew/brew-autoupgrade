@@ -1,0 +1,76 @@
+[project]
+name = "brew-autoupgrade"
+version = "1.0.0"
+description = "Unattended daily Homebrew upgrades on macOS via launchd"
+requires-python = ">=3.9"
+dependencies = []
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
+
+[project.scripts]
+brew-autoupgrade = "brew_autoupgrade.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["brew_autoupgrade"]
+
+[dependency-groups]
+dev = ["ruff==0.17.8"]
+
+# The index is declared here so uv, CI and Renovate all resolve from the same
+# mirror, whatever a machine's own uv config says.
+[[tool.uv.index]]
+url = "https://pypi.flatt.tech/simple/"
+default = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+# bin/brew-autoupgrade has no .py suffix but is the entry point launchd runs.
+extend-include = ["bin/brew-autoupgrade"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "CPY001",
+  "D203",
+  "D206",
+  "D300",
+  "COM812",
+  "COM819",
+  "Q000",
+  "Q001",
+  "Q002",
+  "Q003",
+  "Q004",
+  "W191",
+  "E111",
+  "E114",
+  "E117",
+]
+preview = false
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  # Acceptance scenarios use stdlib unittest and fixed literals.
+  "S101",
+  "PLR2004",
+  "PT009",
+  "PT027",
+  # Test methods are named after the behaviour, not documented individually.
+  "D100",
+  "D101",
+  "D102",
+  "D103",
+  "D107",
+  "INP001",
+  "ANN201",
+  # Tests import the package directly from the checkout.
+  "E402",
+]
