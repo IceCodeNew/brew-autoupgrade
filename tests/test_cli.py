@@ -1,5 +1,8 @@
 """Acceptance scenarios for the CLI entry point."""
 
+import contextlib
+import io
+import os
 import plistlib
 import sys
 import tempfile
@@ -11,6 +14,34 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from brew_autoupgrade import cli, launchd
 from brew_autoupgrade.paths import Paths
+
+
+class Status(unittest.TestCase):
+    def test_unreadable_archive_keeps_current_log(self):
+        with tempfile.TemporaryDirectory() as home:
+            paths = Paths(Path(home))
+            paths.log_dir.mkdir(parents=True)
+            archive = paths.log_file.with_suffix(".log.1")
+            archive.write_text("older run\n", encoding="utf-8")
+            archive.chmod(0)
+            paths.log_file.write_text(
+                "2026-01-01 00:00:00 === start ===\n2026-01-01 00:00:01 === done ===\n",
+                encoding="utf-8",
+            )
+            previous_home = os.environ.get("HOME")
+            output = io.StringIO()
+            try:
+                os.environ["HOME"] = home
+                with contextlib.redirect_stdout(output):
+                    self.assertEqual(cli.main(["status", "--verbose"]), 0)
+            finally:
+                if previous_home is None:
+                    del os.environ["HOME"]
+                else:
+                    os.environ["HOME"] = previous_home
+            self.assertIn("succeeded", output.getvalue())
+            self.assertIn("Log archive is unreadable", output.getvalue())
+            self.assertNotIn("older run", output.getvalue())
 
 
 class Schedule(unittest.TestCase):

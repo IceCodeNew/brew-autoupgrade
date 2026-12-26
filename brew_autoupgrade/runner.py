@@ -11,11 +11,14 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import os
+import selectors
 import signal
+import stat
 import subprocess
+import time
 from dataclasses import dataclass
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 from brew_autoupgrade import brew as brew_mod
 from brew_autoupgrade.cask_gate import TOKEN_RE, GateContext, Selection, select
@@ -47,16 +50,30 @@ class Logger:
         """Append one timestamped line."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._rotate()
-        stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
-        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-        # os.open's mode only applies on creation; tighten a log left wider.
-        self.path.chmod(0o600)
+        stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S%z")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK
+        fd = os.open(self.path, flags, 0o600)
         with os.fdopen(fd, "a", encoding="utf-8") as handle:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                message = "log path is not a regular file"
+                raise OSError(message)
+            # os.open's mode only applies on creation; tighten a log left wider.
+            os.fchmod(fd, 0o600)
+            message = "\\n".join(message.splitlines())
             handle.write(f"{stamp} {message}\n")
 
     def _rotate(self) -> None:
-        if self.path.exists() and self.path.stat().st_size > LOG_MAX_BYTES:
-            self.path.replace(self.path.with_name(self.path.name + ".1"))
+        try:
+            info = self.path.lstat()
+        except FileNotFoundError:
+            return
+        if stat.S_ISREG(info.st_mode) and info.st_size > LOG_MAX_BYTES:
+            fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                os.fchmod(fd, 0o600)
+                self.path.replace(self.path.with_name(self.path.name + ".1"))
+            finally:
+                os.close(fd)
 
 
 @dataclass(frozen=True)
@@ -117,6 +134,63 @@ def cask_step(brew: Path, selection: Selection) -> Step | None:
     return Step("brew upgrade casks", argv, UPGRADE_TIMEOUT)
 
 
+def _drain(proc: subprocess.Popen[bytes], emit: Callable[[str], None], deadline: float, pending: bytearray) -> None:
+    # Check the same deadline even under continuous output or after early EOF.
+    after_cr = False
+    with selectors.DefaultSelector() as selector:
+        selector.register(proc.stdout, selectors.EVENT_READ)
+        while (remaining := deadline - time.monotonic()) > 0 and selector.select(remaining):
+            chunk = os.read(proc.stdout.fileno(), 65536)
+            if not chunk:
+                break
+            if after_cr and chunk.startswith(b"\n"):
+                chunk = chunk[1:]
+            after_cr = chunk.endswith(b"\r")
+            for part in chunk.splitlines(keepends=True):
+                pending.extend(part)
+                if part.endswith((b"\n", b"\r")):
+                    emit("    " + pending.rstrip(b"\r\n").decode(errors="replace"))
+                    pending.clear()
+        else:
+            raise subprocess.TimeoutExpired(proc.args, 0)
+    if pending:
+        emit("    " + pending.decode(errors="replace"))
+        pending.clear()
+    proc.wait(timeout=max(0, deadline - time.monotonic()))
+
+
+def _capture(proc: subprocess.Popen[bytes], logger: Logger, step: Step) -> tuple[int, OSError | None]:
+    pending = bytearray()
+    failure = None
+
+    def emit(message: str) -> None:
+        nonlocal failure
+        if failure is None:
+            try:
+                logger.write(message)
+            except OSError as exc:
+                # Killing an upgrade on log failure can interrupt Homebrew's rollback.
+                failure = exc
+
+    with proc.stdout:
+        try:
+            _drain(proc, emit, time.monotonic() + step.timeout, pending)
+        except subprocess.TimeoutExpired:
+            emit(f"--- {step.label} timed out after {step.timeout}s; killing process group")
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+            try:
+                _drain(proc, emit, time.monotonic() + KILL_GRACE_SECONDS, pending)
+            except subprocess.TimeoutExpired:
+                if pending:
+                    emit("    " + pending.decode(errors="replace"))
+                emit(f"--- {step.label} pipes still held after kill; abandoning output")
+                proc.kill()
+                proc.wait()
+            return 124, failure
+        return proc.returncode, failure
+
+
 def run_step(logger: Logger, step: Step, env: dict[str, str]) -> int:
     """Run one step, log its output, and return its exit code.
 
@@ -129,13 +203,8 @@ def run_step(logger: Logger, step: Step, env: dict[str, str]) -> int:
         proc = subprocess.Popen(  # noqa: S603 - argv comes from config or fixed brew args
             list(step.argv),
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
-            # brew prints build logs and caveats that are not always valid
-            # UTF-8; a decode error would abort the whole pass.
-            errors="replace",
             env=env,
             start_new_session=True,
         )
@@ -145,29 +214,15 @@ def run_step(logger: Logger, step: Step, env: dict[str, str]) -> int:
         return 127
 
     try:
-        stdout, stderr = proc.communicate(timeout=step.timeout)
-        code = proc.returncode
-    except subprocess.TimeoutExpired:
-        logger.write(f"--- {step.label} timed out after {step.timeout}s; killing process group")
-        # The group can exit between the timeout and the kill.
+        code, log_error = _capture(proc, logger, step)
+    except BaseException:
         with contextlib.suppress(ProcessLookupError):
             os.killpg(proc.pid, signal.SIGKILL)
-        # A descendant that left the process group can keep the pipes open; a
-        # bounded second wait stops that from hanging the whole daily run.
-        try:
-            stdout, stderr = proc.communicate(timeout=KILL_GRACE_SECONDS)
-        except subprocess.TimeoutExpired:
-            logger.write(f"--- {step.label} pipes still held after kill; abandoning output")
-            proc.kill()
-            for stream in (proc.stdout, proc.stderr):
-                if stream is not None:
-                    stream.close()
-            proc.wait()
-            stdout, stderr = "", ""
-        code = 124
-
-    for line in f"{stdout or ''}{stderr or ''}".splitlines():
-        logger.write(f"    {line}")
+        proc.wait()
+        raise
+    if log_error is not None:
+        message = f"could not log {step.label} (step exited with code {code}): {log_error}"
+        raise RuntimeError(message) from log_error
     logger.write(f"--- {step.label} exit={code}")
     return code
 
@@ -222,7 +277,7 @@ def run_pass(brew: Path, config: Config, logger: Logger) -> int:
         logger.write(f"skip {skipped.token}: {skipped.reason}")
     step = cask_step(brew, selection)
     if step is None:
-        logger.write("no outdated cask passed the safety gate")
+        logger.write("no outdated cask passed the safety gate" if selection.skipped else "no outdated casks")
         return 1 if failures else 0
     failures += run_step(logger, step, env) != 0
     return 1 if failures else 0
@@ -235,11 +290,11 @@ def run_once(paths: Paths, config: Config, logger: Logger) -> int:
     day, so a skipped pass must show up as a failure rather than look like a
     successful no-op.
     """
-    logger.write("=== start ===")
     with exclusive_lock(paths.lock_file) as acquired:
         if not acquired:
             logger.write("another run holds the lock; exiting")
             return 1
+        logger.write("=== start ===")
         try:
             brew = brew_mod.find_brew()
         except brew_mod.BrewError as exc:

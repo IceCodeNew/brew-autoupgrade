@@ -28,16 +28,19 @@ plist 指向安装副本而不是你的仓库，所以 `git pull` 或切分支�
 ```sh
 brew-autoupgrade gate      # 看这次会升级哪些，其余的为什么被跳过
 brew-autoupgrade run       # 立刻跑一轮，和 LaunchAgent 调用的相同
-brew-autoupgrade status    # launchd 状态加最后 20 行日志
+brew-autoupgrade status    # 任务状态、计划时间和最近一次运行结果
 ```
 
 | 命令 | 作用 |
 | --- | --- |
 | `brew-autoupgrade install [--hour H] [--minute M]` | 复制程序、写 plist、加载任务；不给参数就沿用现有调度 |
 | `brew-autoupgrade uninstall` | 卸载任务并删除 plist |
-| `brew-autoupgrade status` | `launchctl print` 输出加最后 20 行日志 |
+| `brew-autoupgrade status` | 任务状态、计划时间、最近一轮结果、总耗时、最慢步骤、失败和已升级的包。跳过的 cask 按原因分组，需人工处理的排在前面。 |
+| `brew-autoupgrade status --verbose` | 另列日志中可识别的版本变化、`launchctl print` 输出和当前日志及 `.1` 中保留的最近一轮记录。分享前请检查命令参数中是否有敏感信息。 |
 | `brew-autoupgrade gate` | 打印闸门对当前每个过时 cask 的判定 |
 | `brew-autoupgrade run` | 立刻跑一轮；LaunchAgent 调用的就是它 |
+
+程序读到每行输出时就记录时间和 UTC 偏移。步骤执行期间如果无法写入日志，程序会按原超时设置等待当前步骤结束，然后停止本轮并报告日志错误。旧日志可能在步骤结束时才统一打时间戳。摘要根据 Homebrew 输出和成功完成的 `mise upgrade` 记录已升级项，排除带 `--bump` 的命令。如果日志轮转导致本轮起点丢失，摘要会标为不完整。日志信息足够时，摘要会区分没有过期的 cask 和全部跳过。
 
 `run` 只要有任何一步失败就返回非零，并且失败后继续跑后面的步骤，让日志里能看到每一步的结果。另一个 run 还持着锁时它也返回非零：任务每天只触发一次，被跳过的这一轮必须表现为失败，而不是看起来什么都没发生。
 

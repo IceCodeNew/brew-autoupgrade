@@ -38,16 +38,19 @@ third-party dependencies; ruff is pinned in `uv.lock` for development only.
 ```sh
 brew-autoupgrade gate      # what would be upgraded, and why the rest is skipped
 brew-autoupgrade run       # run one pass now, same as the LaunchAgent
-brew-autoupgrade status    # launchd state plus the last 20 log lines
+brew-autoupgrade status    # job, schedule and last run
 ```
 
 | Command | What it does |
 | --- | --- |
 | `brew-autoupgrade install [--hour H] [--minute M]` | Copy the program, write the plist, load the job; keeps the existing schedule unless given |
 | `brew-autoupgrade uninstall` | Unload the job and delete the plist |
-| `brew-autoupgrade status` | `launchctl print` output plus the last 20 log lines |
+| `brew-autoupgrade status` | Job state, schedule, result, total time, slowest step, failures and upgraded packages. Skipped casks appear by reason, with manual checks first. |
+| `brew-autoupgrade status --verbose` | Adds version changes when available, `launchctl print` and the latest run’s retained lines from the current log and `.1`. Check for sensitive command arguments before sharing. |
 | `brew-autoupgrade gate` | Print the gate's decision for every currently outdated cask |
 | `brew-autoupgrade run` | Run one pass now; this is what the LaunchAgent calls |
+
+The runner timestamps each line as it reads it and includes the UTC offset. If writing the log fails during a step, the runner lets the step finish under its usual timeout, then stops the pass and reports the logging error. Older logs may group lines at step exit. The report lists upgrades confirmed by Homebrew or a successful `mise upgrade` without `--bump`. If log rotation removes the start of the run, the report marks it incomplete. It distinguishes no outdated casks from all skipped when the log records enough detail.
 
 `run` returns non-zero when any step failed, and keeps going after a failure so the log
 shows every step's outcome. It also returns non-zero when another run holds the lock: the
