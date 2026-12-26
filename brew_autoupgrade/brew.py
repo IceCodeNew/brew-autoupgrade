@@ -243,9 +243,7 @@ def _caskfile_artifacts(found: tuple[str, Path], caskroom: str) -> list[object] 
     return _receipt_artifacts(text)
 
 
-def receipt_uninstall_artifacts(
-    caskroom: str, token: str, old_tokens: tuple[str, ...] = ()
-) -> list[object] | None:
+def receipt_uninstall_artifacts(caskroom: str, token: str, old_tokens: tuple[str, ...] = ()) -> list[object] | None:
     """Return the uninstall artifacts brew will run for this cask.
 
     brew runs the uninstall stanza recorded in the installed receipt during an

@@ -180,10 +180,7 @@ log.with_suffix('.finished').touch()
         env = dict(os.environ)
         # The python child leaves the process group and keeps stdout open, so
         # the killpg cannot reach it and the pipes stay held.
-        script = (
-            '/usr/bin/python3 -c "import os, time; os.setsid(); time.sleep(60)" & '
-            "/bin/sleep 60"
-        )
+        script = '/usr/bin/python3 -c "import os, time; os.setsid(); time.sleep(60)" & /bin/sleep 60'
         step = Step("escaped", ("/bin/sh", "-c", script), 1)
         started = time.monotonic()
         with mock.patch("brew_autoupgrade.runner.KILL_GRACE_SECONDS", 2):
