@@ -2,125 +2,57 @@
 
 [English](README.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-在 macOS 上通过用户级 LaunchAgent 每天无人值守地升级 Homebrew。
-
-```
-brew update  →  brew upgrade --formula -y  →  自定义命令  →  brew upgrade --cask <过闸门的>
-```
-
-Homebrew 的 cask 里有要输密码的安装器、自己会更新的应用，还有卸载时会跑脚本或删文件的包。launchd 任务没人应答提示、也没人读报错，所以由一个安全闸门决定哪些 cask 可以升级，每个被跳过的 cask 都会把原因写进日志。
+brew-autoupgrade 通过 macOS 用户级 LaunchAgent，每天在后台自动升级 Homebrew 的 formula。它会逐个检查有更新的 cask，只升级符合规则的项目，并在运行日志中记录跳过的原因。
 
 ## 安装
 
-```sh
-git clone https://github.com/IceCodeNew/brew-autoupgrade ~/brew-autoupgrade
-~/brew-autoupgrade/bin/brew-autoupgrade install
-```
-
-`install` 会把程序复制到 `~/.local/share/brew-autoupgrade/`，在缺失时创建 `~/.config/brew-autoupgrade/config.json`，写入指向该副本的 `~/Library/LaunchAgents/local.brew-autoupgrade.plist`，并用 `launchctl bootstrap` 加载任务。
-
-plist 指向安装副本而不是你的仓库，所以 `git pull` 或切分支都不会改变 04:00 跑的是什么。拉取之后重新跑一次 `install` 来刷新副本。
-
-环境要求：macOS 和 Python 3.9 或更高（系统自带的 `/usr/bin/python3` 就够）。任务以你的用户身份运行，不用 sudo，也不交互。程序本身没有第三方依赖，ruff 只在开发时用，版本锁在 `uv.lock` 里。
-
-## 用法
+需要 Git、Homebrew 和 Python 3.9 或更高版本。在 macOS 桌面会话的终端中运行以下命令。程序无需第三方 Python 依赖。
 
 ```sh
-brew-autoupgrade gate      # 看这次会升级哪些，其余的为什么被跳过
-brew-autoupgrade run       # 立刻跑一轮，和 LaunchAgent 调用的相同
-brew-autoupgrade status    # launchd 状态加最后 20 行日志
+git clone https://github.com/IceCodeNew/brew-autoupgrade "$HOME/brew-autoupgrade"
+"$HOME/brew-autoupgrade/bin/brew-autoupgrade" install
 ```
 
-| 命令 | 作用 |
+首次安装后，任务每天在**本地时间 04:00** 运行。LaunchAgent 使用安装副本。更新仓库后，重新运行上面的 `install` 命令即可更新副本并保留现有时间设置。
+
+## 使用
+
+任务运行后，可查看状态和最近一次结果。下面是任务成功完成、没有 cask 需要更新时的输出示例。
+
+```console
+$ "$HOME/.local/share/brew-autoupgrade/bin/brew-autoupgrade" status
+Job: idle
+Schedule: daily at 04:00 (Asia/Shanghai, UTC+08:00)
+Last run: 2026-01-02 04:00:00+08:00 — succeeded (12s total)
+Slowest step: brew update (8s)
+Upgraded: jq
+No outdated casks
+```
+
+| 操作 | 命令 |
 | --- | --- |
-| `brew-autoupgrade install [--hour H] [--minute M]` | 复制程序、写 plist、加载任务；不给参数就沿用现有调度 |
-| `brew-autoupgrade uninstall` | 卸载任务并删除 plist |
-| `brew-autoupgrade status` | `launchctl print` 输出加最后 20 行日志 |
-| `brew-autoupgrade gate` | 打印闸门对当前每个过时 cask 的判定 |
-| `brew-autoupgrade run` | 立刻跑一轮；LaunchAgent 调用的就是它 |
+| 预览哪些 cask 可以升级，以及其余项目被跳过的原因 | `"$HOME/.local/share/brew-autoupgrade/bin/brew-autoupgrade" gate` |
+| 立即执行一轮升级 | `"$HOME/.local/share/brew-autoupgrade/bin/brew-autoupgrade" run` |
+| 查看任务的原始状态输出和最近一次运行留存的日志 | `"$HOME/.local/share/brew-autoupgrade/bin/brew-autoupgrade" status --verbose` |
+| 将每日运行时间改为 06:30 | `"$HOME/brew-autoupgrade/bin/brew-autoupgrade" install --hour 6 --minute 30` |
+| 卸载任务并删除其 plist | `"$HOME/.local/share/brew-autoupgrade/bin/brew-autoupgrade" uninstall` |
 
-`run` 只要有任何一步失败就返回非零，并且失败后继续跑后面的步骤，让日志里能看到每一步的结果。另一个 run 还持着锁时它也返回非零：任务每天只触发一次，被跳过的这一轮必须表现为失败，而不是看起来什么都没发生。
+分享详细输出前，检查命令参数中是否含有敏感信息。
 
-## 配置
+## 路径
 
-调度只存在 LaunchAgent 里——只有一份，没有会漂移的配置项：
-
-```sh
-brew-autoupgrade install --hour 4 --minute 0
-```
-
-不带参数时 `install` 会沿用 plist 里已有的调度（第一次是 04:00）。
-
-`~/.config/brew-autoupgrade/config.json` 存放 formula 升级之后、cask 之前要跑的命令：
-
-```json
-{
-  "post_upgrade_commands": [["mise", "upgrade", "--yes"]]
-}
-```
-
-`post_upgrade_commands` 是一组 argv 数组，给那些自己会升级的工具用。每项必须是非空字符串组成的列表；命令运行时 stdin 关闭，`PATH` 第一位是 brew 目录。
-
-路径都固定在主目录下：
-
-| 路径 | 用途 |
+| 文件 | 路径 |
 | --- | --- |
-| `~/.local/share/brew-autoupgrade/` | LaunchAgent 实际运行的安装副本 |
-| `~/.config/brew-autoupgrade/config.json` | `post_upgrade_commands`，权限 0600 |
-| `~/Library/LaunchAgents/local.brew-autoupgrade.plist` | LaunchAgent |
-| `~/Library/Logs/brew-autoupgrade/brew-autoupgrade.log` | 运行日志，权限 0600，超过 1 MB 轮转保留一份 |
-| `~/Library/Caches/brew-autoupgrade/run.lock` | `flock`，保证两轮不会重叠 |
+| 安装后的可执行文件 | `~/.local/share/brew-autoupgrade/bin/brew-autoupgrade` |
+| 配置文件 | `~/.config/brew-autoupgrade/config.json` |
+| LaunchAgent plist | `~/Library/LaunchAgents/local.brew-autoupgrade.plist` |
+| 运行日志 | `~/Library/Logs/brew-autoupgrade/brew-autoupgrade.log` |
 
-## 闸门放行什么
+## 参考与贡献
 
-一个 cask 只有同时满足下面每一条才会升级：
+- [配置、日志、故障恢复与 cask 规则（英文）](docs/reference.md)
+- [开发与测试（英文）](CONTRIBUTING.md)
 
-| 规则 | 原因 |
-| --- | --- |
-| 来自官方 tap（`brew tap-info --json`），不是第三方 tap | 上游来源可信 |
-| token 是普通包名，不以 `-` 开头 | 不会被 brew 当成命令行选项 |
-| 不是 `auto_updates`、disabled 或 deprecated | 自更新应用、已失效的 cask |
-| 版本不是 `:latest`，下载有校验和 | `--require-sha` 得有东西可校验 |
-| 不依赖其他 cask，下载不用 `using: :post` | 附加的 cask 没过闸门；POST 要填表单 |
-| 下载不是 `.pkg` 或 `.sh` | 安装器无法回滚 |
-| 下载是 `.dmg`、`.zip`、`.tar.gz`、`.tgz`、`.tar.xz`，或无扩展名且恰好带一个 binary | 已知安全的归档形态 |
-| artifact 只有 `app`、`binary`、`command_wrapper`，且至少有一个 | 其余类型需要人来看 |
-| `app` 的 target 在 `/Applications/`、`~/Applications/` 或 `$APPDIR/` 下；相对 target 在 app 目录下 | brew 会把 `~/...` 展开到主目录 |
-| `binary` 的源在本 cask 自己的 payload 或它的 app bundle 内 | 别的 cask 的 payload 不受这份校验和覆盖 |
-| `binary` 和 `command_wrapper` 的 target 是裸名或在 brew 的 bin 目录下 | 不在 bin 目录外建链接 |
-| `command_wrapper` 指向 payload 里的可执行文件，没有内联脚本，executable 和 `env` 里没有 shell 元字符 | brew 把它们插值进双引号内的 bash 脚本 |
-| uninstall stanza 只用 `quit`、`signal`、`login_item`，以及服务名是普通标识符的 `launchctl` | 不用 `pkgutil`、`kext`、`script`、`delete`、`trash`、`rmdir`，也不能有 `*` 通配符 |
+## 许可证
 
-已安装的 receipt 也要过同一套检查，因为升级时 brew 跑的是 `Caskroom/<token>/.metadata/INSTALL_RECEIPT.json` 里记的 uninstall stanza，不是当前 tap 定义里的那份。闸门按 brew 的方式找 receipt——先看 cask 自己的目录，改名后依次看每个旧 token，取最新的时间戳目录，按 `json`、`internal.json`、`rb` 的顺序取第一个存在的——并对它的 artifact 套用同样的规则。以下情况会跳过该 cask：caskfile 是 Ruby 或 internal JSON；JSON caskfile 自带 artifacts；receipt 读不出来或记录了 uninstall flight blocks；出现 `generate_completions_from_executable` 条目（升级回滚时 brew 会用记录的命令跑它的 install phase）。zap stanza 在升级时不会执行。font、manpage 和 shell completion 只在它们携带的每条路径都是裸名时放行；`font` 的源如果是绝对路径、以 `~` 开头或含 `..` 也会被拒。
-
-升级 cask 时用 `--no-quit --require-sha --skip-cask-deps -- <names>`：任务不通过 AppleScript 去操作别的应用，闸门看到的校验和会被强制校验，不额外拉 cask 依赖，`--` 让 brew 不会把 cask 名当选项读。
-
-规则沿用 nanobrew 的 cask 升级闸门（`src/cask/upgrade.zig` 的 `unsupportedReason`），并为后台任务收紧。闸门认不出的 cask 一律跳过，绝不在「未知部分应该无害」的假设下升级。
-
-## 失败与恢复
-
-- 超时的步骤会连同整个进程组一起被杀掉并记成退出码 124，后面的步骤照常跑。无法启动的步骤记为退出码 127。
-- 步骤输出按 UTF-8 解码并替换非法字节，构建日志不是合法 UTF-8 也不会让整轮中止。
-- 每次调用 brew 都带 `HOMEBREW_NO_SUDO=1`，需要密码的 cask 会直接失败而不是卡在等待。
-- 进程死掉后锁会释放：`flock` 由进程持有，不是文件。
-- `config.json` 格式错误会写进日志并让 `run` 返回非零。
-- `install` 先把旧副本挪到一边再替换，安装中途失败时旧副本和 plist 都还在；重跑 `install` 即可恢复。
-- plist 里的调度读不出来或不是一对整数时回退到 04:00，不阻塞 `install`。
-- 查看发生了什么：`brew-autoupgrade status`，或直接读日志文件。
-- 想撤销：`brew-autoupgrade uninstall`，再用 `brew install <cask>` 把需要的装回手动路径。
-
-## 参与开发
-
-```sh
-uv sync --locked --no-install-project   # 从 uv.lock 安装 ruff
-uv run --no-sync ruff check .
-python3 -m unittest discover -s tests -v
-```
-
-`tests/fixtures/casks.json` 是从真实 `brew info --cask --json=v2` 输出派生的 cask 记录（zap stanza 已删除），所以闸门测试不需要网络也不调用 brew。CI 用 `/usr/bin/python3` 跑测试以强制 3.9 下限，并用 `--locked` 保证 `pyproject.toml` 与 `uv.lock` 不会不一致。Renovate 只更新固定的 GitHub Actions 和 `uv.lock` 里的 ruff 版本。
-
-包索引声明在 `pyproject.toml` 里（`[[tool.uv.index]]`，指向 `https://pypi.flatt.tech/simple/`），所以 uv、CI 和 Renovate 都从同一个镜像取包，不受各机器本地 uv 配置影响。
-
-## 协议
-
-[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) —— 对除 Anthropic, PBC 及其关联方以外的所有人按 MIT 式条款授权。完整文本见 [LICENSE](LICENSE)。
+MITNC-1.0 授予类似 MIT 的权限，须遵守声明保留与下游授权条件。第 2 节对其定义的排除对象保留所有权利，排除对象包括 Anthropic, PBC 及其关联方。[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)

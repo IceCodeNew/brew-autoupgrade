@@ -230,9 +230,7 @@ class GateSkips(unittest.TestCase):
                 "target": "/opt/homebrew/bin/agy",
             }
         ]
-        self.assertEqual(
-            skip_reason(record, CONTEXT), "command wrapper executable contains shell metacharacters"
-        )
+        self.assertEqual(skip_reason(record, CONTEXT), "command wrapper executable contains shell metacharacters")
 
     def test_command_wrapper_env_with_command_substitution_is_skipped(self):
         record = dict(cask("hiddenbar"))
@@ -321,9 +319,7 @@ class GateSkips(unittest.TestCase):
             with self.subTest(target=target):
                 record = dict(cask("hiddenbar"))
                 record["artifacts"] = [{"app": ["Foo.app", {"target": target}]}]
-                self.assertEqual(
-                    skip_reason(record, CONTEXT), f"app target {target} is outside Applications"
-                )
+                self.assertEqual(skip_reason(record, CONTEXT), f"app target {target} is outside Applications")
 
     def test_app_target_under_tilde_applications_is_allowed(self):
         record = dict(cask("hiddenbar"))

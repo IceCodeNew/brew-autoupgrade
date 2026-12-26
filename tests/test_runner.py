@@ -104,6 +104,53 @@ class RunSteps(unittest.TestCase):
         self.assertIn("--- fails exit=3", log)
         self.assertIn("--- runs exit=0", log)
 
+    def test_child_sees_both_streams_in_log_before_exit(self):
+        script = """
+import pathlib, sys, time
+log = pathlib.Path(sys.argv[1])
+print('first', flush=True)
+print('second', file=sys.stderr, flush=True)
+for _ in range(200):
+    if any(line[25:] == '    second' for line in log.read_text(encoding='utf-8').splitlines()):
+        break
+    time.sleep(0.01)
+else:
+    sys.exit(2)
+print('=== done ===')
+print('--- fake exit=3')
+"""
+        step = Step("live", (sys.executable, "-c", script, str(self.logger.path)), 10)
+        self.assertEqual(run_steps(self.logger, [step], dict(os.environ)), 0)
+        lines = self.logger.path.read_text(encoding="utf-8").splitlines()
+        expected = ["    first", "    second", "    === done ===", "    --- fake exit=3"]
+        self.assertEqual([line[25:] for line in lines[1:-1]], expected)
+
+    def test_log_write_failure_does_not_kill_the_active_step(self):
+        script = """
+import pathlib, sys, time
+log = pathlib.Path(sys.argv[1])
+log.rename(log.with_suffix('.saved'))
+log.symlink_to(log.with_suffix('.saved'))
+print('log write fails now', flush=True)
+for _ in range(5):
+    print('keep draining output', flush=True)
+    time.sleep(0.1)
+log.with_suffix('.finished').touch()
+"""
+        step = Step("live", (sys.executable, "-c", script, str(self.logger.path)), 10)
+        try:
+            with self.assertRaisesRegex(RuntimeError, "could not log live.*code 0"):
+                run_steps(self.logger, [step], dict(os.environ))
+        finally:
+            self.assertTrue(self.logger.path.with_suffix(".finished").exists())
+        self.assertNotIn("log write fails now\n", self.logger.path.read_text(encoding="utf-8"))
+
+    def test_timeout_preserves_partial_output(self):
+        script = "import time; print('partial', end='', flush=True); time.sleep(10)"
+        step = Step("partial", (sys.executable, "-c", script), 1)
+        self.assertEqual(run_steps(self.logger, [step], dict(os.environ)), 1)
+        self.assertIn("    partial\n", self.logger.path.read_text(encoding="utf-8"))
+
     def test_timeout_is_reported_and_counted_as_failure(self):
         env = dict(os.environ)
         steps = [Step("slow", ("/bin/sleep", "5"), 1)]
@@ -133,10 +180,7 @@ class RunSteps(unittest.TestCase):
         env = dict(os.environ)
         # The python child leaves the process group and keeps stdout open, so
         # the killpg cannot reach it and the pipes stay held.
-        script = (
-            '/usr/bin/python3 -c "import os, time; os.setsid(); time.sleep(60)" & '
-            "/bin/sleep 60"
-        )
+        script = '/usr/bin/python3 -c "import os, time; os.setsid(); time.sleep(60)" & /bin/sleep 60'
         step = Step("escaped", ("/bin/sh", "-c", script), 1)
         started = time.monotonic()
         with mock.patch("brew_autoupgrade.runner.KILL_GRACE_SECONDS", 2):
@@ -176,6 +220,16 @@ class LoggerPermissions(unittest.TestCase):
             logger.path.chmod(0o644)
             logger.write("second")
             self.assertEqual(stat.S_IMODE(logger.path.stat().st_mode), 0o600)
+
+    def test_log_does_not_follow_a_symlink(self):
+        with tempfile.TemporaryDirectory() as home:
+            target = Path(home) / "unrelated"
+            target.write_text("unchanged", encoding="utf-8")
+            logger = Logger(Path(home) / "log")
+            logger.path.symlink_to(target)
+            with self.assertRaises(OSError):
+                logger.write("sensitive")
+            self.assertEqual(target.read_text(encoding="utf-8"), "unchanged")
 
     def test_log_larger_than_the_limit_is_rotated_to_one_previous_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -316,12 +370,21 @@ class RunOnce(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("brew executable not found", self.paths.log_file.read_text(encoding="utf-8"))
 
+    def test_no_outdated_casks_are_logged_separately(self):
+        self.casks_file.write_text('{"casks": []}', encoding="utf-8")
+        self.assertEqual(run_once(self.paths, Config(), self.logger), 0)
+        log = self.paths.log_file.read_text(encoding="utf-8")
+        self.assertIn("no outdated casks", log)
+        self.assertNotIn("passed the safety gate", log)
+        self.assertNotIn("--- brew upgrade casks:", log)
+
     def test_second_pass_fails_while_the_first_holds_the_lock(self):
         with exclusive_lock(self.paths.lock_file) as acquired:
             self.assertTrue(acquired)
             code = run_once(self.paths, Config(), self.logger)
         self.assertEqual(code, 1)
         self.assertIn("another run holds the lock", self.paths.log_file.read_text(encoding="utf-8"))
+        self.assertNotIn("=== start ===", self.paths.log_file.read_text(encoding="utf-8"))
 
     def _install(
         self,

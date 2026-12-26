@@ -35,7 +35,7 @@ TOKEN_RE = re.compile(r"\A[A-Za-z0-9_+.@][A-Za-z0-9_+\-.@]*\Z")
 LAUNCHCTL_RE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._+-]*\Z")
 # A command wrapper is written into a bash script by brew inside double
 # quotes; these characters would end the quoted string and run a command.
-SCRIPT_META = frozenset("\"`$\\\n\r\0")
+SCRIPT_META = frozenset('"`$\\\n\r\0')
 # Path placeholders brew substitutes before writing the script; a `$` is
 # expected only as part of one of these.
 SCRIPT_PLACEHOLDERS = ("$APPDIR", "$HOMEBREW_PREFIX", "$HOMEBREW_CELLAR", "/$HOME")
@@ -52,14 +52,16 @@ RECEIPT_NEVER_RUN_ARTIFACTS = frozenset({"zap"})
 # absolute or `~` target, or one with a separator, lands anywhere.
 # generate_completions_from_executable is deliberately absent: brew runs its
 # install phase with the recorded command when an upgrade is rolled back.
-RECEIPT_REMOVAL_ARTIFACTS = frozenset({
-    "font",
-    "manpage",
-    "bash_completion",
-    "zsh_completion",
-    "fish_completion",
-    "pwsh_completion",
-})
+RECEIPT_REMOVAL_ARTIFACTS = frozenset(
+    {
+        "font",
+        "manpage",
+        "bash_completion",
+        "zsh_completion",
+        "fish_completion",
+        "pwsh_completion",
+    }
+)
 
 # Distinguishes "the caller did not supply a receipt" from "the receipt
 # exists but could not be parsed", which are handled differently.
@@ -345,9 +347,7 @@ def _safe_env(value: object) -> bool:
     """True when every env key and value is safe for brew's double-quoted script."""
     if not isinstance(value, dict):
         return False
-    return all(
-        isinstance(key, str) and key.isidentifier() and _safe_in_script(item) for key, item in value.items()
-    )
+    return all(isinstance(key, str) and key.isidentifier() and _safe_in_script(item) for key, item in value.items())
 
 
 def _skip_identity(cask: Cask, context: GateContext) -> str | None:
@@ -472,9 +472,7 @@ def _removal_targets_ok(value: object, key: str, entry_target: object = None) ->
     return True
 
 
-def _skip_receipt_entry(
-    entry: object, context: GateContext, token: str, app_targets: tuple[str, ...]
-) -> str | None:
+def _skip_receipt_entry(entry: object, context: GateContext, token: str, app_targets: tuple[str, ...]) -> str | None:
     """Check one receipt artifact entry; return a skip reason or None.
 
     brew writes one artifact per entry with no entry-level target, so an
@@ -500,9 +498,7 @@ def _skip_receipt_entry(
     return f"installed receipt: {reason}" if reason else None
 
 
-def _skip_receipt(
-    receipt: object, cask: Cask, context: GateContext, token: str
-) -> str | None:
+def _skip_receipt(receipt: object, cask: Cask, context: GateContext, token: str) -> str | None:
     """Return a reason when the installed receipt records a dangerous artifact.
 
     brew runs the uninstall directives and the artifact removals recorded in
@@ -529,9 +525,7 @@ def _skip_receipt(
     return None
 
 
-def skip_reason(
-    cask: Cask, context: GateContext, receipt: object = NO_RECEIPT
-) -> str | None:
+def skip_reason(cask: Cask, context: GateContext, receipt: object = NO_RECEIPT) -> str | None:
     """Return why a cask is unsafe to upgrade unattended, or None when it is safe."""
     identity = _skip_identity(cask, context)
     if identity:

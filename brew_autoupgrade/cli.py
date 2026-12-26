@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import argparse
+import errno
+import os
 import plistlib
 import shutil
+import stat
 import sys
 from pathlib import Path
 
 from brew_autoupgrade import brew as brew_mod
 from brew_autoupgrade import config as config_mod
-from brew_autoupgrade import launchd
+from brew_autoupgrade import launchd, status
 from brew_autoupgrade.paths import Paths
 from brew_autoupgrade.runner import Logger, pick_casks, run_once
 
@@ -90,7 +93,7 @@ def command_run(_args: argparse.Namespace) -> int:
     try:
         config = config_mod.load(paths.config)
     except config_mod.ConfigError as exc:
-        logger.write(f"error: {exc}")
+        logger.write(f"error: could not load configuration: {exc}")
         return 1
     return run_once(paths, config, logger)
 
@@ -141,13 +144,62 @@ def command_uninstall(_args: argparse.Namespace) -> int:
     return 0
 
 
-def command_status(_args: argparse.Namespace) -> int:
-    """Show the launchd registration and the last log lines."""
+def _regular_file_id(info: os.stat_result) -> tuple[int, int] | None:
+    return (info.st_dev, info.st_ino) if stat.S_ISREG(info.st_mode) else None
+
+
+def _log_path_id(path: Path) -> tuple[int, int] | None:
+    try:
+        return _regular_file_id(path.lstat())
+    except FileNotFoundError:
+        return None
+
+
+def _read_log(path: Path) -> tuple[tuple[int, int] | None, list[str]]:
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as exc:
+        if exc.errno not in (errno.ENOENT, errno.ELOOP):
+            raise
+        return None, []
+    try:
+        identity = _regular_file_id(os.fstat(fd))
+        if identity is None:
+            return None, []
+        with os.fdopen(fd, encoding="utf-8", errors="replace", closefd=False) as handle:
+            return identity, [line.removesuffix("\n") for line in handle]
+    finally:
+        os.close(fd)
+
+
+def _read_logs(current: Path) -> tuple[list[str], bool]:
+    rotated = current.with_name(current.name + ".1")
+    for _ in range(3):
+        archive_unreadable = False
+        try:
+            rotated_id, prefix = _read_log(rotated)
+        except PermissionError:
+            rotated_id, prefix = _log_path_id(rotated), []
+            archive_unreadable = True
+        current_id, suffix = _read_log(current)
+        # Rotation replaces .1 before it creates the next current log.
+        if rotated_id == _log_path_id(rotated) and current_id == _log_path_id(current):
+            return prefix + suffix, archive_unreadable
+    return [], False
+
+
+def command_status(args: argparse.Namespace) -> int:
+    """Show a summary and optionally the raw job state and latest run."""
     paths = _paths()
-    _say(launchd.status_text().rstrip())
-    if paths.log_file.exists():
-        lines = paths.log_file.read_text(encoding="utf-8").splitlines()[-20:]
-        _say("\n".join(lines))
+    raw = launchd.status_text()
+    lines, archive_unreadable = _read_logs(paths.log_file)
+    _say(status.summary(raw, paths.plist, lines, verbose=args.verbose))
+    if archive_unreadable:
+        _say("Log archive is unreadable. Showing the current log only.")
+    if args.verbose:
+        _say(raw.rstrip())
+        if lines:
+            _say("\n".join(status.latest(lines)))
     return 0
 
 
@@ -162,7 +214,9 @@ def build_parser() -> argparse.ArgumentParser:
     install.add_argument("--minute", type=int, default=None, help="minute of the hour to run (0-59)")
     install.set_defaults(func=command_install)
     sub.add_parser("uninstall", help="remove the LaunchAgent").set_defaults(func=command_uninstall)
-    sub.add_parser("status", help="show launchd state and recent log lines").set_defaults(func=command_status)
+    report = sub.add_parser("status", help="show job state, schedule and latest run")
+    report.add_argument("--verbose", action="store_true", help="show versions, launchctl and retained run log")
+    report.set_defaults(func=command_status)
     return parser
 
 
